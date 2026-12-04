@@ -1,66 +1,50 @@
-# 部署说明（公网 HTTPS 永久地址）
+# 部署说明
 
-构建产物在 `dist/`，纯静态、相对路径，已验证可放在域名根目录或子路径（如 GitHub Pages 的 `/仓库名/`）。
+## ✅ 已上线（永久 HTTPS 地址）
 
-> 当前的线上临时地址（Netlify 匿名 Drop）**1 小时后自动失效**，只能用来预览，不适合分享。
-> Vercel 账号被要求额外验证时无法自动部署，需要你本人完成账号恢复。
+**https://licmy.github.io/sniper-impostor/**
 
-以下三种方式任选一种，得到的都是永久免费 HTTPS 地址，朋友用手机流量也能直接玩。
+- 托管：GitHub Pages（`gh-pages` 分支）
+- 源码仓库：<https://github.com/licmy/sniper-impostor>
+- 已用真实浏览器打开验证：桌面 1440×900、手机竖屏 390×844 均能正常加载与游玩
+- 分享方式：直接把网址发到微信 / QQ，朋友用手机流量打开即可，无需安装、无需登录
 
----
+## 以后更新线上版本
 
-## 方式 1：GitHub Pages（无需 token 的手动版，约 2 分钟）
+```bash
+npm run build
+# 把 dist 推到 gh-pages 分支（需要本机已通过 Git 授权登录 GitHub）
+git -C .tmp/gh-pages push https://github.com/licmy/sniper-impostor.git HEAD:gh-pages --force
+```
 
-1. 打开 <https://github.com/new>，仓库名填 `sniper-impostor`，选 **Public**，不要勾选任何初始化文件，点 Create repository。
-2. 在新仓库页面点 **uploading an existing file**，把 `dist` 文件夹里的**全部内容**拖进去：
-   - `index.html`
-   - `assets/` 整个文件夹
-   - `favicon.svg`
-   然后点 **Commit changes**。
-3. 进入仓库 **Settings → Pages**：
-   - Source 选 **Deploy from a branch**
-   - Branch 选 **main**，目录选 **/(root)**，点 **Save**。
-4. 等约 1 分钟，访问：
+更简单的做法（与首次部署相同的脚本，token 可选）：
 
-   `https://<你的 GitHub 用户名>.github.io/sniper-impostor/`
+```bash
+node scripts/deploy-ghpages.mjs <token> sniper-impostor
+# 或手动：把 dist 的内容复制到 .tmp/gh-pages 后 commit + push
+```
 
-   如果 404，等 1–2 分钟再刷新；首次启用 Pages 需要一点时间。
+GitHub Pages 会在 30–60 秒内自动重新构建，刷新线上地址即可看到新版本。
 
----
+## 为什么选 GitHub Pages
 
-## 方式 2：GitHub Pages（自动版，需要 Token）
+- 纯静态站点，`dist` 使用相对路径，放在 `/仓库名/` 子路径下也能正常加载
+- 免费、永久、自动 HTTPS、不需要服务器/数据库
+- 已在本机用 `node tests/serve-dist.mjs` 模拟子路径部署跑完全部 55 项端到端测试
 
-1. 打开 <https://github.com/settings/tokens> → **Generate new token (classic)**：
-   - Note 随意，Expiration 随意
-   - 勾选 **repo** 和 **workflow**
-2. 把 token 发给我，我会执行：
+## 其它可选托管
 
-   ```bash
-   node scripts/deploy-ghpages.mjs <token> sniper-impostor
-   ```
+| 平台 | 说明 |
+| --- | --- |
+| Netlify | 登录后把 `sniper-impostor.zip` 拖到 <https://app.netlify.com/drop>，得到 `https://xxx.netlify.app` |
+| Vercel | 导入 GitHub 仓库即可；注意账号可能需要额外验证 |
 
-   脚本会自动：建公开仓库 → 推送源码到 `main` → 把 `dist` 推到 `gh-pages` 分支 →
-   开启 Pages → 等待构建 → 校验线上页面，最后输出 `https://<用户名>.github.io/sniper-impostor/`。
-   完成后你可以随时在 GitHub 删除该 token。
+> Netlify 的**匿名** Drop（未登录）只有 1 小时有效期且带访问密码，不适合分享。
 
----
-
-## 方式 3：Netlify 正式账号（免费）
-
-1. 打开 <https://app.netlify.com/signup> 注册/登录（邮箱或 GitHub）。
-2. 登录后打开 <https://app.netlify.com/drop>，把项目根目录的 `sniper-impostor.zip`
-   （或 `dist` 文件夹）拖进去。
-3. 得到形如 `https://sniper-impostor.netlify.app` 的永久地址。
-
-> 注意：未登录时的匿名 Drop 站点只有 1 小时有效期且带密码，登录后上传才是永久的。
-
----
-
-## 本地验证构建产物
+## 本地验证
 
 ```bash
 npm run build
 node tests/serve-dist.mjs        # http://127.0.0.1:4180/sniper-impostor/
+npm run test:e2e                 # 真实浏览器 55 项端到端测试
 ```
-
-这个服务器模拟 GitHub Pages 的子路径部署，55 项端到端测试在该地址下全部通过。

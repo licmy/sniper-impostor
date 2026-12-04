@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 通过 GitHub REST + git 把项目发布到 GitHub Pages（永久免费）。
  * 用法：node scripts/deploy-ghpages.mjs <token> [仓库名]
  * token 需要 classic: repo + workflow；fine-grained: Contents/Administration/Pages 读写。
@@ -23,6 +23,7 @@ if (!token) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const redact = (v) => String(v ?? '').split(token).join('***');
 const H = {
   Authorization: `Bearer ${token}`,
   Accept: 'application/vnd.github+json',
@@ -45,6 +46,7 @@ function sh(args, opts = {}) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 }
 
+let remoteAdded = false;
 try {
   const me = await api('/user');
   if (!me.ok) throw new Error(`token 无效: ${me.status} ${me.text.slice(0, 200)}`);
@@ -76,6 +78,7 @@ try {
   // 2. 推送源码
   try { sh(['remote', 'remove', 'origin']); } catch { /* ignore */ }
   sh(['remote', 'add', 'origin', remote]);
+  remoteAdded = true;
   sh(['push', 'origin', 'HEAD:main', '--force']);
   console.log('源码已推送到 main');
 
@@ -135,9 +138,10 @@ try {
     path.resolve('artifacts/deploy-github-pages.json'),
     JSON.stringify({ repo: full, url: htmlUrl, verified: ok, at: new Date().toISOString() }, null, 2)
   );
-  try { sh(['remote', 'remove', 'origin']); } catch { /* ignore */ }
   console.log('完成。把地址发给朋友即可：', htmlUrl);
 } catch (e) {
-  console.error('部署失败:', e.message);
-  process.exit(1);
+  console.error('部署失败:', redact(e.message));
+  process.exitCode = 1;
+} finally {
+  if (remoteAdded) { try { sh(['remote', 'remove', 'origin']); } catch { /* ignore */ } }
 }
